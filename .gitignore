@@ -1,0 +1,33 @@
+# Ambiente local
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Dados gerados, bancos, convites e logs não devem ir para o Git
+var/*
+!var/.gitkeep
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+
+# Editor e sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Distribuições geradas
+dist/
+*.zip
+*.bundle
+
+# Scripts e verificações temporárias do assistente
+work/

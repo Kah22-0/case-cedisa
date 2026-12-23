@@ -1,0 +1,5 @@
+# A previa atual usa apenas a biblioteca padrao do Python.
+# Desenho: Flask 3.1 e SQLite via sqlite3; testes com unittest.
+# A branch chore/ambiente-backend instalara e fixara as versoes exatas
+# de Flask e suas dependencias depois de validar o ambiente limpo.
+# Nao e necessario executar pip install para abrir a previa atual.
