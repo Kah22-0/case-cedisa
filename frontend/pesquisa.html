@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Responder à pesquisa · CEDISA</title>
+  <link rel="stylesheet" href="/assets/css/api.css"><link rel="stylesheet" href="/assets/css/pesquisa.css">
+  <script type="module" src="/assets/js/participar.js"></script>
+</head><body>
+  <header><nav class="barra"><strong>CEDISA <small>/ Pessoas</small></strong><a href="/rh">Área do RH</a></nav></header>
+  <main>
+    <h1>Pesquisa de clima<span>.</span></h1>
+    <p class="intro">Como tem sido sua experiência de trabalho? Informe sua matrícula para participar uma única vez.</p>
+    <p id="aviso" role="status">Carregando questionário…</p>
+    <form id="validacao" hidden autocomplete="off">
+      <section><h2>Verifique sua matrícula</h2>
+        <label for="matricula">Matrícula</label>
+        <input id="matricula" name="matricula" required maxlength="100" autocomplete="off">
+        <button id="consultar-matricula" type="submit">Continuar</button>
+        <p id="resultado-matricula" role="status"></p>
+      </section>
+    </form>
+    <form id="formulario" hidden autocomplete="off">
+      <section><h2>Sua experiência</h2>
+        <fieldset><label for="setor">Em qual setor você trabalha?</label>
+          <select id="setor" name="setor" required><option value="">Selecione seu setor</option></select>
+        </fieldset>
+        <div id="perguntas"></div>
+      </section>
+      <p class="nota">A matrícula impede um segundo envio, mas não confirma quem está respondendo. O comentário é opcional e será exibido ao RH sem nome ou matrícula. Evite informações que identifiquem você ou terceiros.</p>
+      <div class="acoes"><button id="trocar-matricula" type="button" class="secundario">Trocar matrícula</button>
+        <button type="submit">Revisar respostas →</button></div>
+    </form>
+    <section id="revisao" hidden><h2>Revise suas respostas</h2><dl id="resumo"></dl>
+      <p>Após o envio, a matrícula será marcada como utilizada e as respostas não poderão ser editadas.</p>
+      <div class="acoes"><button id="editar" class="secundario">Editar</button><button id="enviar">Confirmar envio</button></div>
+      <p id="erro" role="alert"></p>
+    </section>
+    <noscript>Ative o JavaScript para preencher o questionário.</noscript>
+  </main>
+</body></html>
