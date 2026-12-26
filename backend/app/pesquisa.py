@@ -3,7 +3,6 @@ import csv
 import hashlib
 import json
 import sqlite3
-from collections import Counter
 from contextlib import closing
 from datetime import date
 from pathlib import Path
@@ -84,6 +83,11 @@ def conectar(diretorio: Path):
     banco = sqlite3.connect(uri, uri=True, timeout=5)
     try:
         preparar_comentarios(banco)
+        colunas = {linha[1] for linha in banco.execute("PRAGMA table_info(pesquisa)")}
+        if "demonstracao" not in colunas:
+            banco.execute(
+                "ALTER TABLE pesquisa ADD COLUMN demonstracao INTEGER NOT NULL DEFAULT 0"
+            )
         banco.commit()
     except sqlite3.Error:
         banco.close()
@@ -112,15 +116,18 @@ def iniciar(diretorio: Path):
         if pessoa["setor"] not in SETORES:
             raise ValueError("O cadastro contém um setor que não existe no questionário.")
         faixa_tempo_empresa(pessoa["data_admissao"])
-    tamanhos = Counter(p["setor"] for p in pessoas)
     diretorio.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=diretorio.parent) as temporario:
         pasta = Path(temporario) / "coleta"
         pasta.mkdir()
         with closing(sqlite3.connect(pasta / "pesquisa.db")) as banco, banco:
             banco.executescript("""
-                CREATE TABLE pesquisa (id INTEGER PRIMARY KEY CHECK(id=1), aberta INTEGER NOT NULL);
-                INSERT INTO pesquisa VALUES (1,1);
+                CREATE TABLE pesquisa (
+                    id INTEGER PRIMARY KEY CHECK(id=1),
+                    aberta INTEGER NOT NULL,
+                    demonstracao INTEGER NOT NULL DEFAULT 0
+                );
+                INSERT INTO pesquisa (id, aberta) VALUES (1,1);
                 CREATE TABLE participantes (
                     matricula_digest TEXT PRIMARY KEY,
                     email_digest TEXT NOT NULL,
@@ -135,7 +142,6 @@ def iniciar(diretorio: Path):
             """)
             for pessoa in pessoas:
                 setor = pessoa["setor"]
-                grupo = setor if tamanhos[setor] >= 10 else "Outros setores"
                 banco.execute(
                     """
                     INSERT INTO participantes(
@@ -147,7 +153,7 @@ def iniciar(diretorio: Path):
                         resumo_email(pessoa["email"]),
                         setor,
                         faixa_tempo_empresa(pessoa["data_admissao"]),
-                        grupo,
+                        setor,
                     ),
                 )
         # Publica a coleta somente depois de fechar o banco.

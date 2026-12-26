@@ -4,14 +4,16 @@ Aplicação local para o [desafio da CEDISA](https://github.com/vitorcedisa/desa
 
 ## Executar no Windows
 
-Na pasta deste README, use Python 3.10 (versão testada) e PowerShell. Se já tiver criado o ambiente virtual, pule a primeira linha.
+Na pasta deste README, use PowerShell e Python 3.10 ou superior. O projeto foi testado com Python 3.10; versões anteriores não são compatíveis com a sintaxe usada no código. Se já tiver criado o ambiente virtual, pule a primeira linha.
 
 ```powershell
-py -3.10 -m venv .venv
+py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m backend iniciar
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
+
+O comando `py -3` usa uma instalação do Python 3 disponível no Windows. Se o comando `py` não estiver disponível, use `python -m venv .venv`, desde que `python` aponte para uma versão 3.10 ou superior.
 
 Como alternativa ao último comando, no VS Code selecione o interpretador da `.venv`, abra `backend/app/main.py` e clique em **Run Python File**. Use apenas uma das formas de iniciar o servidor por vez.
 
@@ -21,9 +23,9 @@ Se aparecer o erro Windows 10048, a porta já está ocupada. Se a documentação
 
 ## Experimentar pelo Swagger
 
-Para usar **pelo navegador**, abra [Responder à pesquisa](http://127.0.0.1:8000/pesquisa) e informe uma matrícula do cadastro fictício em `dados/originais/funcionarios.csv`. A tela consulta o endpoint de validação antes de mostrar as perguntas. No formulário, informe o setor do cadastro e a faixa de tempo de empresa correspondente à data de admissão; divergências são explicadas na tela e não consomem a matrícula. Matrículas já utilizadas recebem a mensagem “Você já respondeu a pesquisa.” O q8 é um comentário opcional de até 1000 caracteres, mostrado ao RH sem nome ou matrícula. Grupos sem respostas não são exibidos.
+Para usar **pelo navegador**, abra [Responder à pesquisa](http://127.0.0.1:8000/pesquisa) e informe uma matrícula do cadastro fictício em `dados/originais/funcionarios.csv`. A tela consulta o endpoint de validação antes de mostrar as perguntas. No formulário, informe o setor do cadastro e a faixa de tempo de empresa correspondente à data de admissão; divergências são explicadas na tela e não consomem a matrícula. Matrículas já utilizadas recebem a mensagem “Você já respondeu a pesquisa.” O q8 é um comentário opcional de até 1000 caracteres, mostrado ao RH sem nome ou matrícula. Setores sem respostas não são exibidos.
 
-Abra o [painel do RH](http://127.0.0.1:8000/rh) e informe matrícula e e-mail corporativo. O acesso é liberado somente quando ambos correspondem ao mesmo cadastro do setor RH. Os resultados agregados ficam disponíveis durante a coleta e são atualizados ao clicar em **Atualizar resultados**; o painel informa quando os dados são parciais ou quando a coleta foi encerrada. A aba **Todos** apresenta o agregado geral sem divisão por setor; as outras abas preservam os grupos/setores existentes. O JSON para download inclui o agregado geral e os resultados por grupo.
+Abra o [painel do RH](http://127.0.0.1:8000/rh) e informe matrícula e e-mail corporativo. O acesso é liberado somente quando ambos correspondem ao mesmo cadastro do setor RH. Os resultados agregados ficam disponíveis durante a coleta e são atualizados ao clicar em **Atualizar resultados**; o painel informa quando os dados são parciais ou quando a coleta foi encerrada. Use a combo para escolher **Todos**, que apresenta o agregado geral sem divisão por setor, ou um setor. Setores com poucas respostas continuam exibidos separadamente; uma quantidade pequena pode facilitar inferências sobre participantes. O JSON para download inclui o agregado geral e os resultados por setor.
 
 **Limites importantes:** matrícula é um identificador, não uma prova de identidade, e quem souber uma matrícula válida pode tentar responder em nome do funcionário. O acesso do RH usa o par matrícula/e-mail do cadastro, sem senha; quem tiver acesso a esses dados pode acessar o painel. Quem opera o servidor também pode associar a matrícula à participação. O comentário livre é armazenado sem matrícula ou nome na tabela de comentários e exibido ao RH sem vínculo de identidade; ainda assim, o texto pode identificar o autor, e quem opera o servidor pode associar requisições. Não use esta demonstração para afirmar anonimato estrito ou como autenticação forte.
 
@@ -57,8 +59,6 @@ Execute `iniciar` apenas na primeira vez. Ele cria um SQLite com os participante
 - `frontend/`: página inicial, estilos e JavaScript do console, servidos pela própria API.
 
 - `backend/app/main.py`: cria a aplicação FastAPI e registra as rotas.
-- `backend/app/rotas/saude.py`: define a rota de saúde e seu modelo de resposta.
-- `tests/test_saude.py`: verifica o status HTTP e o JSON retornado.
 - `dados/originais/`: cadastro fictício e questionário fornecidos pelo desafio.
 - [DECISOES.md](DECISOES.md): escolhas técnicas e limites de privacidade.
 

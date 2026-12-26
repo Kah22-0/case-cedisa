@@ -123,6 +123,9 @@ class TestPesquisa(unittest.TestCase):
         encerrada = self.api.post(rota_validacao, json={"matricula": self.matricula}).json()
         self.assertEqual(encerrada["status"], "encerrada")
 
+    def test_endpoint_saude_removido(self):
+        self.assertEqual(self.api.get("/api/saude").status_code, 404)
+
     def test_envios_simultaneos(self):
         def enviar(_):
             return self.api.post("/api/respostas", json=self.dados).status_code

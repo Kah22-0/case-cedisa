@@ -3,18 +3,15 @@ let relatorio;
 
 function limpar() {
   relatorio = null;
-  el("abas").replaceChildren();
+  el("grupo").replaceChildren();
   el("resultados").replaceChildren();
   el("filtro").hidden = true;
+  el("demonstracao").hidden = true;
 }
 
-function mostrarGrupo(indice) {
+function mostrarGrupo() {
+  const indice = Number(el("grupo").value);
   const grupo = indice === 0 ? relatorio.todos : relatorio.grupos[indice - 1];
-  for (const [i, aba] of [...el("abas").children].entries()) {
-    const selecionada = i === indice;
-    aba.setAttribute("aria-selected", String(selecionada));
-    aba.tabIndex = selecionada ? 0 : -1;
-  }
   const area = el("resultados");
   area.replaceChildren();
   const resumo = document.createElement("p");
@@ -50,31 +47,6 @@ function mostrarGrupo(indice) {
   }
 }
 
-function criarAba(nome, indice) {
-  const aba = document.createElement("button");
-  aba.type = "button";
-  aba.id = "aba-" + indice;
-  aba.setAttribute("role", "tab");
-  aba.setAttribute("aria-controls", "resultados");
-  aba.setAttribute("aria-selected", "false");
-  aba.tabIndex = -1;
-  aba.textContent = nome;
-  aba.onclick = () => mostrarGrupo(indice);
-  aba.onkeydown = evento => {
-    const abas = [...el("abas").children];
-    let proximo = indice;
-    if (evento.key === "ArrowRight") proximo = (indice + 1) % abas.length;
-    else if (evento.key === "ArrowLeft") proximo = (indice - 1 + abas.length) % abas.length;
-    else if (evento.key === "Home") proximo = 0;
-    else if (evento.key === "End") proximo = abas.length - 1;
-    else return;
-    evento.preventDefault();
-    abas[proximo].focus();
-    mostrarGrupo(proximo);
-  };
-  el("abas").append(aba);
-}
-
 async function consultar() {
   limpar();
   el("atualizar").disabled = true;
@@ -89,6 +61,7 @@ async function consultar() {
     el("acesso").hidden = true; el("painel").hidden = false;
     if (!r.ok) { el("aviso").textContent = dados.detail; return; }
     relatorio = dados;
+    el("demonstracao").hidden = !dados.demonstracao;
     if (dados.grupos.length === 0) {
       el("resultados").textContent = "Nenhuma participação foi registrada.";
       el("aviso").textContent = dados.estado === "ABERTA"
@@ -96,10 +69,13 @@ async function consultar() {
         : "Coleta encerrada.";
       return;
     }
-    criarAba(dados.todos.nome, 0);
-    dados.grupos.forEach((grupo, indice) => criarAba(grupo.nome, indice + 1));
+    el("grupo").add(new Option(dados.todos.nome, "0"));
+    dados.grupos.forEach((grupo, indice) => {
+      el("grupo").add(new Option(grupo.nome, String(indice + 1)));
+    });
     el("filtro").hidden = false;
-    mostrarGrupo(0);
+    el("grupo").selectedIndex = 0;
+    mostrarGrupo();
     el("aviso").textContent = dados.estado === "ABERTA"
       ? "Resultados parciais; a coleta está em andamento."
       : "Coleta encerrada.";
@@ -127,6 +103,7 @@ el("login").onsubmit = async e => {
   finally { botao.disabled = false; }
 };
 el("atualizar").onclick = consultar;
+el("grupo").onchange = mostrarGrupo;
 el("sair").onclick = async () => {
   limpar();
   try {

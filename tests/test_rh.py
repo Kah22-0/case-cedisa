@@ -1,5 +1,6 @@
 import csv
 from collections import Counter
+from contextlib import closing
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -23,7 +24,9 @@ class TestPainel(unittest.TestCase):
             with TestClient(criar_app(pasta)) as api:
                 for url in ["/pesquisa", "/rh", "/assets/js/participar.js", "/assets/js/painel.js"]:
                     self.assertEqual(api.get(url).status_code, 200)
-                self.assertIn('id="abas" class="abas" role="tablist"', api.get("/rh").text)
+                self.assertIn('id="grupo"', api.get("/rh").text)
+                self.assertIn('for="grupo"', api.get("/rh").text)
+                self.assertIn('id="demonstracao"', api.get("/rh").text)
                 rota = "/api/rh/resultados"
                 self.assertEqual(api.get(rota).status_code, 401)
                 self.assertEqual(
@@ -50,6 +53,7 @@ class TestPainel(unittest.TestCase):
                 self.assertEqual(relatorio_vazio.status_code, 200)
                 self.assertEqual(relatorio_vazio.json()["estado"], "ABERTA")
                 self.assertEqual(relatorio_vazio.json()["grupos"], [])
+                self.assertFalse(relatorio_vazio.json()["demonstracao"])
                 for pessoa in pessoas_producao:
                     dados = {
                         "matricula": pessoa["matricula"],
@@ -65,15 +69,15 @@ class TestPainel(unittest.TestCase):
                     }
                     self.assertEqual(api.post("/api/respostas", json=dados).status_code, 201)
                 setores = Counter(p["setor"] for p in pessoas)
-                participante_outro_grupo = next(
+                participante_setor_pequeno = next(
                     pessoa for pessoa in pessoas
-                    if pessoa["setor"] != "Produção" and setores[pessoa["setor"]] >= 10
+                    if pessoa["setor"] != "Produção" and setores[pessoa["setor"]] < 10
                 )
-                dados_outro_grupo = {
-                    "matricula": participante_outro_grupo["matricula"],
-                    "setor": participante_outro_grupo["setor"],
+                dados_setor_pequeno = {
+                    "matricula": participante_setor_pequeno["matricula"],
+                    "setor": participante_setor_pequeno["setor"],
                     "respostas": {
-                        "q2": pesquisa.faixa_tempo_empresa(participante_outro_grupo["data_admissao"]),
+                        "q2": pesquisa.faixa_tempo_empresa(participante_setor_pequeno["data_admissao"]),
                         "q3": 3,
                         "q4": 3,
                         "q5": 3,
@@ -81,7 +85,7 @@ class TestPainel(unittest.TestCase):
                         "q7": "Estabilidade",
                     },
                 }
-                self.assertEqual(api.post("/api/respostas", json=dados_outro_grupo).status_code, 201)
+                self.assertEqual(api.post("/api/respostas", json=dados_setor_pequeno).status_code, 201)
                 relatorio_aberto = api.get(rota)
                 self.assertEqual(relatorio_aberto.status_code, 200)
                 self.assertEqual(relatorio_aberto.json()["estado"], "ABERTA")
@@ -98,6 +102,14 @@ class TestPainel(unittest.TestCase):
                 )
                 self.assertEqual(grupos["Produção"]["participantes"], 5)
                 self.assertEqual(grupos["Produção"]["perguntas"][1]["media"], 4)
+                self.assertEqual(
+                    grupos[participante_setor_pequeno["setor"]]["participantes"],
+                    1,
+                )
+                self.assertEqual(
+                    grupos[participante_setor_pequeno["setor"]]["perguntas"][1]["media"],
+                    3,
+                )
                 self.assertNotIn("Outros setores", grupos)
                 pesquisa.encerrar(pasta)
                 relatorio_fechado = api.get(rota)
@@ -105,6 +117,10 @@ class TestPainel(unittest.TestCase):
                 self.assertEqual(relatorio_fechado.json()["estado"], "ENCERRADA")
                 self.assertEqual(grupos["Produção"]["participantes"], 5)
                 self.assertEqual(grupos["Produção"]["perguntas"][1]["media"], 4)
+                self.assertEqual(
+                    grupos[participante_setor_pequeno["setor"]]["participantes"],
+                    1,
+                )
                 self.assertNotIn("Outros setores", grupos)
                 token = api.cookies.get("sessao_rh")
                 api.post("/api/rh/logout")
@@ -151,7 +167,11 @@ class TestPainel(unittest.TestCase):
                     1,
                 )
                 self.assertEqual(len(relatorio["grupos"]), 1)
+                self.assertFalse(relatorio["demonstracao"])
                 grupo = relatorio["grupos"][0]
                 self.assertEqual(grupo["participantes"], 1)
                 self.assertEqual(grupo["perguntas"][1]["distribuicao"]["4"], 1)
                 self.assertEqual(grupo["perguntas"][1]["media"], 4)
+                with closing(pesquisa.conectar(pasta)) as banco, banco:
+                    banco.execute("UPDATE pesquisa SET demonstracao=1 WHERE id=1")
+                self.assertTrue(api.get("/api/rh/resultados").json()["demonstracao"])

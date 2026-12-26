@@ -12,12 +12,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .pesquisa import COLETA
-from .rotas import pesquisa, rh, saude
+from .rotas import pesquisa, rh
 
 
 def criar_app(diretorio_coleta: Path = COLETA) -> FastAPI:
     app = FastAPI(title="Pesquisa de clima CEDISA", version="0.1.0")
-    app.include_router(saude.router, prefix="/api")
     app.state.coleta = diretorio_coleta
     app.include_router(pesquisa.router, prefix="/api")
     app.include_router(rh.router, prefix="/api")

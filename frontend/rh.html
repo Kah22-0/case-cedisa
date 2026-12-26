@@ -2,10 +2,14 @@
 <html lang="pt-BR"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resultados da pesquisa · CEDISA</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
   <link rel="stylesheet" href="/assets/css/api.css"><link rel="stylesheet" href="/assets/css/pesquisa.css">
   <script type="module" src="/assets/js/painel.js"></script>
 </head><body>
-  <header><nav class="barra"><strong>CEDISA <small>/ Recursos Humanos</small></strong><a href="/pesquisa">Área do participante</a></nav></header>
+  <header><nav class="barra" aria-label="Navegação principal">
+    <a class="marca" href="/" aria-label="CEDISA - início"><img src="/assets/img/logo.png" alt="CEDISA - Central de Aço"></a>
+    <a href="/pesquisa">Área do participante</a>
+  </nav></header>
   <main><h1>Resultados da pesquisa<span>.</span></h1>
     <p class="intro">Consulte os resultados agregados e comentários durante ou após a coleta. Comentários são exibidos sem identificação no relatório.</p>
     <section id="acesso"><h2>Entrar no painel</h2>
@@ -17,11 +21,13 @@
     <p id="aviso" role="status"></p>
     <div id="painel" hidden>
       <div class="acoes"><button id="atualizar">Atualizar resultados</button><button id="sair" class="secundario">Sair</button></div>
-      <section id="filtro" hidden><h2>Visualizar resultados</h2>
-        <div id="abas" class="abas" role="tablist" aria-label="Resultados por setor"></div>
-        <p class="nota">Setores com menos de dez funcionários são agrupados em “Outros setores”.</p>
+      <section id="filtro" hidden><label for="grupo">Setor</label>
+        <select id="grupo" aria-label="Setor"></select>
         <button id="baixar" class="secundario">Baixar relatório JSON</button>
       </section>
+      <p id="demonstracao" class="nota" role="status" hidden>
+        Dados sintéticos de demonstração; não representam respostas reais de funcionários.
+      </p>
       <div id="resultados" role="tabpanel" tabindex="0"></div>
     </div>
     <noscript>Ative o JavaScript para acessar o painel.</noscript>

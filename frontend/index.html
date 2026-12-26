@@ -4,14 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pesquisa de clima | CEDISA</title>
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
   <link rel="stylesheet" href="/assets/css/api.css">
 </head>
 <body>
-  <header><div class="barra"><strong>CEDISA <small>/ Desenvolvimento</small></strong><a href="/docs">Documentação ↗</a></div></header>
+  <header><nav class="barra" aria-label="Navegação principal">
+    <a class="marca" href="/" aria-label="CEDISA - início"><img src="/assets/img/logo.png" alt="CEDISA - Central de Aço"></a>
+    <a href="/docs">Documentação ↗</a>
+  </nav></header>
   <main>
     <h1>Pesquisa de clima<span>.</span></h1>
-    <nav aria-label="Pesquisa de clima"><a href="/pesquisa">Responder à pesquisa</a> · <a href="/rh">Consultar resultados (RH)</a></nav>
     <p class="intro">Acesse o formulário da pesquisa ou consulte os resultados disponíveis para o RH.</p>
+    <nav class="atalhos" aria-label="Pesquisa de clima">
+      <a class="atalho" href="/pesquisa"><strong>Responder à pesquisa</strong><span>Compartilhe sua experiência de trabalho.</span></a>
+      <a class="atalho" href="/rh"><strong>Consultar resultados (RH)</strong><span>Acesse os resultados agregados da pesquisa.</span></a>
+    </nav>
     <footer><a href="/docs">Explorar no Swagger UI ↗</a><a href="/openapi.json">Ver contrato OpenAPI (JSON) ↗</a></footer>
   </main>
 </body>

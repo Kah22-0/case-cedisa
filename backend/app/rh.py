@@ -64,6 +64,9 @@ def _perguntas_relatorio(banco, total, grupo=None):
 
 def relatorio(banco):
     pesquisa.preparar_comentarios(banco)
+    demonstracao = bool(
+        banco.execute("SELECT demonstracao FROM pesquisa WHERE id=1").fetchone()[0]
+    )
     grupos = []
     for nome, total in banco.execute(
         "SELECT grupo,sum(usado) FROM participantes GROUP BY grupo ORDER BY grupo"
@@ -85,4 +88,9 @@ def relatorio(banco):
     comentarios = [
         linha[0] for linha in banco.execute("SELECT texto FROM comentarios ORDER BY id")
     ]
-    return {"todos": todos, "grupos": grupos, "comentarios": comentarios}
+    return {
+        "todos": todos,
+        "grupos": grupos,
+        "comentarios": comentarios,
+        "demonstracao": demonstracao,
+    }
